@@ -1,0 +1,1197 @@
+<!-- FILE: index.html (UPDATED: FIXED SESSION GLITCH + UNFREEZE UI) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <title>ORPE ADS PRO</title>
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- FIREBASE SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+    <!-- REQUESTED AD SCRIPT 1 -->
+    <script src="https://pl28616707.effectivegatecpm.com/83/ac/c5/83acc52846c6e41a7c9369f5f0c96608.js"></script>
+
+    <!-- POPUNDER SCRIPT (Placed before closing head tag) -->
+    <script src="https://pl28611828.effectivegatecpm.com/5e/07/23/5e0723ffbc8de91ebbaa51652736d5ce.js"></script>
+
+    <style>
+        /* CSS UPDATED: RED, BLACK, WHITE, GREEN, GOLDEN */
+        :root { 
+            --primary: #ff0000; /* RED */
+            --primary-dark: #cc0000;
+            --secondary: #000000; /* BLACK */
+            --bg-body: #ffffff; /* WHITE */
+            --bg-card: #ffffff; 
+            --text-main: #000000; 
+            --text-muted: #636e72; 
+            --success: #008000; /* GREEN */
+            --shadow: 0 10px 20px rgba(0,0,0,0.1); 
+            --gradient: linear-gradient(135deg, #000000, #ff0000); /* Black to Red */
+            --vip-bg: #000000; 
+            --vip-card-bg: #1c1c1c; 
+            --vip-gold: #ffd700; /* GOLDEN */
+            --vip-gold-grad: linear-gradient(45deg, #ffd700, #fdb931, #e1b382); 
+        }
+        .dark-mode { 
+            --bg-body: #121212; 
+            --bg-card: #1e1e1e; 
+            --text-main: #ffffff; 
+            --text-muted: #b2bec3; 
+            --shadow: 0 10px 20px rgba(0,0,0,0.5); 
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { background-color: var(--bg-body); color: var(--text-main); height: 100vh; width: 100%; overflow: hidden; transition: background 0.3s; display: flex; justify-content: center; background-image: url('https://w0.peakpx.com/wallpaper/212/820/HD-wallpaper-abstract-background-dark-geometric.jpg'); background-size: cover; background-blend-mode: overlay; }
+        
+        #auth-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #ffffff 0%, #dcdde1 100%); z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; overflow-y: auto; }
+        .auth-container { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); width: 100%; max-width: 380px; padding: 40px 30px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); text-align: center; position: relative; overflow: hidden; border: 1px solid #eee; }
+        .brand-logo { width: 80px; height: 80px; background: var(--gradient); border-radius: 20px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 40px; color: white; box-shadow: 0 10px 20px rgba(255, 0, 0, 0.3); transform: rotate(-10deg); }
+        .brand-title { font-size: 28px; font-weight: 800; margin-bottom: 5px; letter-spacing: -0.5px; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .brand-subtitle { font-size: 13px; color: #888; margin-bottom: 30px; }
+        .auth-toggle { display: flex; background: #eee; padding: 4px; border-radius: 12px; margin-bottom: 25px; }
+        .toggle-btn { flex: 1; padding: 10px; font-size: 13px; font-weight: 600; border-radius: 10px; cursor: pointer; text-align: center; color: #777; transition: 0.3s; }
+        .toggle-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(255,0,0,0.3); }
+        .input-group { text-align: left; margin-bottom: 15px; }
+        .input-label { font-size: 11px; font-weight: 700; color: #888; margin-bottom: 5px; display: block; text-transform: uppercase; margin-left: 5px; }
+        .modern-inp { width: 100%; padding: 14px 16px; background: #f8f9fa; border: 2px solid #ddd; border-radius: 15px; font-size: 14px; color: #333; outline: none; transition: 0.3s; }
+        .modern-inp:focus { background: white; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(255, 0, 0, 0.1); }
+        .auth-form { display: none; animation: fadeIn 0.4s ease; }
+        .auth-form.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-auth { width: 100%; padding: 16px; border-radius: 15px; border: none; background: var(--secondary); color: white; font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: 0 10px 20px rgba(0,0,0,0.1); transition: 0.2s; margin-top: 10px; }
+        .btn-auth:active { transform: scale(0.98); }
+        .btn-auth.primary { background: var(--primary); box-shadow: 0 10px 20px rgba(255, 0, 0, 0.3); }
+        
+        #app { height: 100%; width: 100%; display: none; flex-direction: column; max-width: 480px; position: relative; background: var(--bg-body); box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+        
+        .header { padding: 15px; text-align: center; background: var(--bg-card); box-shadow: 0 4px 10px rgba(0,0,0,0.05); z-index: 10; display: flex; align-items: center; justify-content: center; gap: 10px; border-bottom: 1px solid #eee; }
+        .app-name { font-size: 22px; font-weight: 900; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 1px; }
+        .news-ticker { background: #000; color: white; font-size: 11px; padding: 6px; white-space: nowrap; overflow: hidden; border-bottom: 1px solid var(--primary); }
+        .news-content { display: inline-block; animation: marquee 15s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .screen { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 120px; display: none; opacity: 0; transition: 0.3s; }
+        .screen.active { display: block; opacity: 1; }
+        .screen::-webkit-scrollbar { display: none; }
+        
+        .bottom-nav { position: absolute; bottom: 15px; left: 15px; right: 15px; height: 70px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 25px; display: flex; justify-content: space-around; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.15); z-index: 100; border: 1px solid rgba(0,0,0,0.05); }
+        .dark-mode .bottom-nav { background: rgba(30, 30, 30, 0.95); border: 1px solid #333; }
+        
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); font-size: 10px; font-weight: 600; width: 100%; height: 100%; transition: 0.3s; cursor: pointer; position: relative; }
+        .nav-item i { font-size: 24px; margin-bottom: 4px; transition: 0.3s; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-5px); font-weight: bold; filter: drop-shadow(0 5px 5px rgba(255,0,0,0.3)); }
+        .card { background: var(--bg-card); border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); }
+        .btn-3d { background: var(--bg-card); color: var(--primary); border: 2px solid #eee; padding: 14px; border-radius: 12px; font-weight: 700; box-shadow: var(--shadow); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; font-size: 14px; }
+        .btn-3d:active { transform: scale(0.96); border-color: var(--primary); }
+        .btn-3d:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; }
+        
+        /* UPDATED BALANCE CARD: Red/Black Gradient */
+        .balance-card { background: linear-gradient(135deg, #000000, #b71c1c); color: white; text-align: center; padding: 30px; border-radius: 25px; margin-bottom: 25px; box-shadow: 0 10px 20px rgba(255,0,0,0.2); position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+        .balance-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 10%, transparent 60%); animation: spinBg 10s linear infinite; }
+        @keyframes spinBg { 100% { transform: rotate(360deg); } }
+        
+        .quick-icon { background: var(--bg-card); border-radius: 15px; padding: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: 0.2s; border: 1px solid #eee; }
+        .quick-icon:active { background: #ffebee; border-color: var(--primary); }
+        .quick-icon i { font-size: 24px; margin-bottom: 5px; color: var(--primary); }
+        .leaderboard-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; font-size: 12px; }
+        .user-badge { width: 30px; height: 30px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin-right: 10px; color: black; }
+        
+        #screen-tasks { background-color: #000000; background-image: radial-gradient(circle at top, #330000 0%, #000000 70%); }
+        .vip-header-title { color: var(--vip-gold); text-transform: uppercase; font-weight: 900; letter-spacing: 2px; text-align: center; margin-bottom: 20px; text-shadow: 0 0 10px rgba(255, 215, 0, 0.4); display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .streak-container { display: flex; justify-content: space-between; margin-bottom: 20px; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 15px; border: 1px solid #333; }
+        .streak-day { text-align: center; font-size: 10px; color: #999; }
+        .streak-circle { width: 35px; height: 35px; border-radius: 50%; background: #222; margin: 5px auto; display: flex; align-items: center; justify-content: center; color: #555; border: 1px solid #444; transition: 0.3s; }
+        .streak-circle.active { background: var(--vip-gold); color: black; box-shadow: 0 0 10px var(--vip-gold); border: none; }
+        .luxury-card { background: rgba(20, 20, 20, 0.8); backdrop-filter: blur(10px); border-radius: 20px; padding: 15px 20px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(255, 0, 0, 0.2); box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: 0.3s; }
+        .luxury-card:active { transform: scale(0.98); border-color: var(--primary); }
+        .lux-icon { width: 45px; height: 45px; border-radius: 12px; background: linear-gradient(135deg, #333, #000); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 15px; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .lux-text h4 { color: #fff; font-size: 14px; margin: 0; }
+        .lux-text p { color: #aaa; font-size: 10px; margin: 2px 0 0; }
+        .lux-text span { color: var(--vip-gold); font-weight: bold; }
+        .btn-lux-play { background: var(--primary); color: white; border: none; padding: 6px 16px; border-radius: 20px; font-weight: 800; font-size: 10px; box-shadow: 0 0 10px rgba(255, 0, 0, 0.4); text-transform: uppercase; }
+        .lock-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(8px); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; border-radius: 20px; }
+        .tab-header { display: flex; border-bottom: 1px solid #eee; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 10px; text-align: center; color: var(--text-muted); font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; }
+        .tab-btn.active { color: var(--primary); border-color: var(--primary); font-weight: bold; }
+        .history-list { max-height: 200px; overflow-y: auto; }
+        .hist-item { display: flex; justify-content: space-between; font-size: 12px; padding: 8px 0; border-bottom: 1px solid #eee; }
+        
+        /* Updated Status Colors */
+        .st-success { color: var(--success); font-weight: bold; } 
+        .st-pending { color: #f39c12; font-weight: bold; }
+        .st-reject { color: var(--primary); font-weight: bold; }
+        
+        .modal { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 200; display: flex; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .modal.open { opacity: 1; pointer-events: auto; }
+        .modal-content { background: white; width: 90%; max-width: 320px; border-radius: 20px; padding: 25px; text-align: center; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
+        .upi-box { background: #f1f2f6; padding: 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin: 15px 0; border: 1px dashed #aaa; }
+        .upi-box span { font-family: monospace; font-weight: bold; font-size: 14px; }
+        .btn-copy { background: var(--primary); color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 10px; cursor: pointer; }
+        .quick-chips { display: flex; gap: 8px; justify-content: center; margin-bottom: 15px; flex-wrap: wrap; }
+        .chip { background: #eee; padding: 8px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .chip:active { background: var(--primary); color: white; }
+        
+        .wheel-container { width: 220px; height: 220px; position: relative; margin: 0 auto 20px; }
+        .wheel-arrow { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; z-index: 50; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #333; }
+        .wheel-outer { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #333; overflow: hidden; box-shadow: 0 0 15px rgba(0,0,0,0.2); position: relative; transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1); }
+        .wheel-graphic { width: 100%; height: 100%; background: conic-gradient( #ff0000 0deg 60deg, #000000 60deg 120deg, #ffffff 120deg 180deg, #ff0000 180deg 240deg, #000000 240deg 300deg, #ffffff 300deg 360deg ); }
+        
+        .slot-row { display: flex; gap: 5px; justify-content: center; margin: 20px 0; }
+        .slot-box { width: 60px; height: 80px; background: #000; border: 2px solid var(--vip-gold); border-radius: 10px; color: white; font-size: 32px; display: flex; align-items: center; justify-content: center; }
+        .inp { width: 100%; padding: 14px; border: 1px solid #ddd; border-radius: 12px; margin-bottom: 12px; outline: none; background: var(--bg-body); color: var(--text-main); font-size: 14px; transition: 0.2s; }
+        .inp:focus { border-color: var(--primary); box-shadow: 0 0 5px rgba(255,0,0,0.2); }
+        .task-row { display: flex; justify-content: space-between; padding: 15px 0; border-bottom: 1px solid #eee; cursor: pointer; align-items: center; }
+        .switch { position: relative; display: inline-block; width: 40px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 2px; bottom: 2px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(20px); }
+        
+        .ad-box { width: 100%; display: flex; justify-content: center; align-items: center; margin: 15px 0; overflow: hidden; background: rgba(0,0,0,0.02); border-radius: 8px; }
+        .ad-content { width: 728px; height: 90px; display: flex; justify-content: center; align-items: center; }
+        @media (max-width: 740px) { .ad-content { transform: scale(0.45); transform-origin: center center; margin-top: -24px; margin-bottom: -24px; } }
+        @media (min-width: 741px) and (max-width: 900px) { .ad-content { transform: scale(0.75); transform-origin: center center; margin-top: -11px; margin-bottom: -11px; } }
+        .modal-ad-content { background: white; width: 90%; max-width: 350px; border-radius: 20px; padding: 15px; text-align: center; position: relative; }
+
+        #screen-royal { 
+            background: #000000;
+            background-image: radial-gradient(circle at 50% 0%, #330000 0%, #000000 60%);
+            color: white; 
+            padding: 0; 
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #screen-royal.active { display: flex; }
+
+        .royal-hero {
+            padding: 25px 20px 10px;
+            background: transparent;
+            position: relative;
+            z-index: 2;
+        }
+        .jackpot-ticker {
+            background: rgba(0,0,0,0.6); border: 1px solid rgba(255, 215, 0, 0.5);
+            border-radius: 12px; padding: 15px; text-align: center;
+            margin-bottom: 20px; position: relative; overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+        }
+        .jackpot-ticker::before {
+            content: ''; position: absolute; top:0; left:0; width:100%; height:3px;
+            background: linear-gradient(90deg, transparent, gold, transparent);
+            animation: slideLight 2s infinite;
+        }
+        @keyframes slideLight { 0%{left:-100%} 100%{left:100%} }
+        
+        .jp-label { font-size: 10px; color: gold; letter-spacing: 3px; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; }
+        .jp-amount { font-size: 28px; font-weight: 900; color: white; text-shadow: 0 0 10px gold; }
+        
+        .wallet-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.08); padding: 10px 15px;
+            border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+        .wb-user { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: bold; }
+        .wb-rank { background: gold; color: black; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 800; }
+        .wb-bal { font-size: 14px; font-weight: bold; color: var(--success); }
+
+        .winner-scroll {
+            white-space: nowrap; overflow: hidden; font-size: 10px; color: #aaa;
+            padding: 8px 0; background: rgba(0,0,0,0.5); border-bottom: 1px solid #333;
+        }
+        .ws-content { display: inline-block; animation: scrollLeft 20s linear infinite; }
+        .ws-item { margin-right: 20px; }
+        .ws-item span { color: gold; font-weight: bold; }
+        @keyframes scrollLeft { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        .royal-nav-container {
+            margin: 10px 20px;
+            background: rgba(0,0,0,0.8);
+            padding: 8px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid #333;
+        }
+        
+        .rn-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #777;
+            border-radius: 40px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        
+        .rn-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+        }
+
+        .royal-content { padding: 20px; padding-bottom: 100px; overflow-y: auto; }
+        
+        .royal-banner-v2 {
+            background: linear-gradient(135deg, #222, #000);
+            border-radius: 20px; padding: 25px; margin-bottom: 20px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer;
+        }
+        .royal-banner-v2::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.1) 0%, transparent 60%);
+            animation: pulse-bg 3s infinite;
+        }
+        @keyframes pulse-bg { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.1); opacity: 0.8; } }
+        
+        .rb-content { position: relative; z-index: 2; color: white; }
+        .rb-badge { 
+            display: inline-block; padding: 4px 8px; border-radius: 4px;
+            background: rgba(255, 215, 0, 0.2); color: gold; border: 1px solid gold;
+            font-size: 9px; font-weight: 800; letter-spacing: 1px; margin-bottom: 5px;
+        }
+        .rb-content h3 { font-size: 22px; font-weight: 900; margin: 5px 0; letter-spacing: 1px; font-style: italic; }
+        .rb-content p { font-size: 11px; color: #aaa; }
+        .rb-visual { position: relative; z-index: 2; font-size: 40px; color: gold; filter: drop-shadow(0 0 15px rgba(255,215,0,0.5)); }
+
+        .esport-card-pro {
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .esport-card-pro.bgmi { border-bottom: 4px solid #00b894; }
+        .esport-card-pro.ff { border-bottom: 4px solid #ff7675; }
+
+        .ec-header {
+            height: 140px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 15px;
+        }
+        .ec-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(0deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0) 70%);
+        }
+        .ec-tag {
+            position: absolute; top: 12px; right: 12px;
+            background: white; padding: 5px 10px; border-radius: 6px;
+            font-size: 10px; font-weight: 900; color: #333;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 4px;
+        }
+        
+        .ec-info { position: relative; z-index: 2; width: 100%; }
+        .ec-title { font-size: 20px; font-weight: 900; color: #333; margin-bottom: 2px; text-transform: uppercase; letter-spacing: -0.5px; }
+        .ec-sub { font-size: 11px; color: #666; font-weight: 500; }
+
+        .ec-body { padding: 15px; }
+        .ec-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 10px; margin-bottom: 15px;
+            background: #f8f9fa; padding: 10px; border-radius: 12px;
+            border: 1px solid #eee;
+        }
+        .ec-stat-box { text-align: center; }
+        .ec-lbl { font-size: 9px; color: #888; text-transform: uppercase; font-weight: 700; margin-bottom: 3px; }
+        .ec-val { font-size: 13px; font-weight: 800; color: #000; }
+        
+        .ec-input {
+            width: 100%; padding: 12px; border: 2px solid #eee;
+            border-radius: 10px; background: #fff; color: #333;
+            font-size: 13px; outline: none; transition: 0.3s;
+            margin-bottom: 10px;
+        }
+        .ec-input:focus { border-color: #333; }
+        
+        .ec-btn {
+            width: 100%; padding: 14px; border: none; border-radius: 10px;
+            font-weight: 800; font-size: 12px; letter-spacing: 1px;
+            color: white; cursor: pointer; text-transform: uppercase;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: 0.2s;
+        }
+        .ec-btn:active { transform: scale(0.98); }
+        .btn-bgmi { background: #00b894; box-shadow: 0 8px 20px rgba(0, 184, 148, 0.3); }
+        .btn-ff { background: linear-gradient(45deg, #ff7675, #fab1a0); box-shadow: 0 8px 20px rgba(255, 118, 117, 0.3); }
+
+        .quiz-opt-btn {
+            background: #f8f9fa; border: 1px solid #eee; padding: 15px;
+            border-radius: 12px; font-size: 14px; font-weight: 600;
+            color: #333; text-align: left; cursor: pointer; transition: 0.2s;
+        }
+        .quiz-opt-btn:active { background: #e0e0e0; transform: scale(0.98); }
+
+        /* NEW CLAIM MODAL STYLE */
+        .modal-claim-content {
+            background: #ffffff;
+            width: 90%;
+            max-width: 340px;
+            border-radius: 25px;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            border: 1px solid #eee;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { 0%{ transform: scale(0.5); opacity: 0; } 100%{ transform: scale(1); opacity: 1; } }
+        
+        .claim-icon {
+            width: 80px; height: 80px; margin: 0 auto 15px;
+            background: #e3f2fd; color: #2196f3;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 40px; box-shadow: 0 10px 20px rgba(33, 150, 243, 0.2);
+        }
+        .claim-btn-big {
+            width: 100%; background: linear-gradient(45deg, #FF512F 0%, #DD2476 51%, #FF512F 100%);
+            background-size: 200% auto;
+            color: white; border: none; padding: 16px; border-radius: 50px;
+            font-size: 16px; font-weight: 800; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(221, 36, 118, 0.4);
+            margin-top: 20px; text-transform: uppercase; letter-spacing: 1px;
+            transition: 0.5s;
+            animation: pulseBtn 2s infinite;
+        }
+        .claim-btn-big:active { transform: scale(0.95); }
+        @keyframes pulseBtn { 0% { box-shadow: 0 0 0 0 rgba(221, 36, 118, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(221, 36, 118, 0); } 100% { box-shadow: 0 0 0 0 rgba(221, 36, 118, 0); } }
+
+        /* AD CONTAINER STYLE */
+        .banner-ad-container {
+            width: 100%;
+            text-align: center;
+            margin: 20px 0 80px 0; /* 80px bottom margin ensures it clears the bottom-nav */
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+    <div class="auth-container">
+        <div class="brand-logo"><i class="ph-fill ph-shield-star"></i></div>
+        <div class="brand-title">ORPE Ads Pro</div>
+        <div class="brand-subtitle">The Future of Earning</div>
+        <div class="auth-toggle">
+            <div class="toggle-btn active" id="btn-show-login" onclick="toggleAuth('login')">Sign In</div>
+            <div class="toggle-btn" id="btn-show-register" onclick="toggleAuth('register')">Create Account</div>
+        </div>
+        <div id="form-login" class="auth-form active">
+            <div class="input-group"><span class="input-label">Email</span><input type="email" id="login-email" class="modern-inp" placeholder="e.g. user@gmail.com"></div>
+            <div class="input-group"><span class="input-label">Password</span><input type="password" id="login-pass" class="modern-inp" placeholder="Enter Password"></div>
+            <div style="text-align: right; font-size: 11px; margin-bottom: 15px; color: var(--primary); cursor: pointer;" onclick="handleForgotPass()">Forgot Password?</div>
+            <button class="btn-auth primary" id="btn-login-action" onclick="handleLogin()">LOGIN NOW</button>
+        </div>
+        <div id="form-register" class="auth-form">
+            <div class="input-group"><span class="input-label">Username</span><input type="text" id="reg-user" class="modern-inp" placeholder="Choose Username"></div>
+            <div class="input-group"><span class="input-label">Email ID</span><input type="email" id="reg-email" class="modern-inp" placeholder="Your Email"></div>
+            <div class="input-group"><span class="input-label">Password</span><input type="password" id="reg-pass" class="modern-inp" placeholder="Create Password"></div>
+            <div class="input-group"><span class="input-label">Confirm Password</span><input type="password" id="reg-confirm" class="modern-inp" placeholder="Repeat Password"></div>
+            <button class="btn-auth primary" onclick="handleSignup()">CREATE ACCOUNT</button>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+    <div class="news-ticker"><div class="news-content">📢 Welcome to ORPE ADS PRO! Win ₹500 Bonus today! • ⚡ Instant Withdrawals are Active • 🏆 User @Ravi99 just won ₹50 • 💎 Unlock VIP for 2x Rewards!</div></div>
+    <div class="header"><i class="ph-fill ph-rocket-launch" style="color:var(--primary); font-size:24px;"></i><div class="app-name">ORPE ADS PRO</div></div>
+
+    <!-- HOME -->
+    <div id="screen-home" class="screen active">
+        <div class="balance-card">
+            <div style="font-size: 12px; opacity: 0.8; position: relative; z-index: 2;">TOTAL BALANCE</div>
+            <div style="font-size: 42px; font-weight: 800; margin: 5px 0; position: relative; z-index: 2; color: var(--success);">₹<span id="u-bal">0.00</span></div>
+            <div style="font-size: 10px; opacity: 0.8; position: relative; z-index: 2;" id="u-email-disp">User: Guest</div>
+        </div>
+        
+        <div class="royal-banner-v2" onclick="navTo('screen-royal')">
+            <div class="rb-content">
+                <div class="rb-badge">LIVE JACKPOT</div>
+                <h3>ROYAL ARENA</h3>
+                <p>Casino • Esports • Betting</p>
+            </div>
+            <div class="rb-visual">
+                <i class="ph-duotone ph-crown"></i>
+            </div>
+        </div>
+
+        <h4 style="margin-bottom:10px;">Quick Actions</h4>
+        <div class="grid-4" style="margin-bottom: 20px;">
+            <div class="quick-icon" onclick="openModal('modal-deposit')"><i class="ph-fill ph-wallet"></i>Add</div>
+            <div class="quick-icon" onclick="openModal('modal-withdraw')"><i class="ph-fill ph-bank"></i>Payout</div>
+            <div class="quick-icon" onclick="window.open('https://t.me/+iPJ5unKdu8M0Y2Fl')"><i class="ph-fill ph-headset"></i>Help</div>
+            <div class="quick-icon" onclick="window.open('https://t.me/opreadspro')"><i class="ph-fill ph-telegram-logo"></i>Channel</div>
+        </div>
+        <h4 style="margin-bottom:10px;">Daily Subject Quizzes (Unlimited)</h4>
+        <div class="card" style="padding: 15px;">
+            <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px;">
+                <div onclick="openHomeQuiz('Hindi')" style="min-width: 90px; background: #ffeaa7; padding: 15px; border-radius: 15px; text-align: center;"><div style="font-size: 24px;">🇮🇳</div><div style="font-weight: bold; font-size: 12px; color: #d35400;">Hindi</div></div>
+                <div onclick="openHomeQuiz('English')" style="min-width: 90px; background: #a29bfe; padding: 15px; border-radius: 15px; text-align: center;"><div style="font-size: 24px;">🇬🇧</div><div style="font-weight: bold; font-size: 12px; color: #6c5ce7;">English</div></div>
+                <div onclick="openHomeQuiz('Math')" style="min-width: 90px; background: #81ecec; padding: 15px; border-radius: 15px; text-align: center;"><div style="font-size: 24px;">🔢</div><div style="font-weight: bold; font-size: 12px; color: #0097e6;">Math</div></div>
+                <div onclick="openHomeQuiz('GK')" style="min-width: 90px; background: #fab1a0; padding: 15px; border-radius: 15px; text-align: center;"><div style="font-size: 24px;">🌍</div><div style="font-weight: bold; font-size: 12px; color: #c0392b;">GK</div></div>
+            </div>
+            <p style="font-size: 10px; color: var(--text-muted); margin-top: 10px; text-align: center;">Correct Answer = Open Link to Claim ₹0.10 Reward</p>
+        </div>
+
+        <div class="card" onclick="claimDaily()" style="background: linear-gradient(45deg, #000, #333); color:white; border: 1px solid var(--primary);">
+            <div style="display:flex; justify-content:space-between; align-items:center;"><div><h3>Daily Check-in</h3><p style="font-size:12px;">Get ₹1.00 Bonus</p></div><i class="ph-fill ph-calendar-check" style="font-size:32px; color: var(--primary);"></i></div>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <div style="padding: 15px; background: #f8f9fa; border-bottom: 1px solid #ddd; font-weight: bold;">🏆 Recent Winners</div>
+            <div style="max-height: 150px; overflow: hidden; position: relative;"><div id="leaderboard-list" style="animation: scrollUp 10s linear infinite;"></div></div>
+        </div>
+        
+        <!-- BANNER AD (HOME) -->
+        <div class="banner-ad-container">
+            <script>
+              atOptions = {
+                'key' : '69accd363ce74e36ba0db39691819dca',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+              };
+            </script>
+            <script type="text/javascript" src="https://www.highperformanceformat.com/69accd363ce74e36ba0db39691819dca/invoke.js"></script>
+        </div>
+    </div>
+
+    <!-- ROYAL ARENA -->
+    <div id="screen-royal" class="screen">
+        <div class="winner-scroll"><div class="ws-content">
+            <span class="ws-item">🏆 Ravi99 just won <span>₹500</span> in BGMI</span>
+            <span class="ws-item">🎰 Amit_K hit Jackpot <span>₹1200</span> in Slots</span>
+            <span class="ws-item">🏏 Sarah placed <span>₹5000</span> bet on IND</span>
+            <span class="ws-item">🔥 User123 joined Elite Club</span>
+        </div></div>
+
+        <div class="royal-hero">
+            <div class="jackpot-ticker">
+                <div class="jp-label">GRAND JACKPOT</div>
+                <div class="jp-amount">₹54,290.00</div>
+            </div>
+            <div class="wallet-bar">
+                <div class="wb-user"><div class="wb-rank">ELITE</div> User</div>
+                <div class="wb-bal">₹<span id="royal-bal">0.00</span></div>
+            </div>
+        </div>
+
+        <div class="royal-nav-container">
+            <div class="rn-btn active r-nav-btn" onclick="filterRoyal('all', this)">All Games</div>
+            <div class="rn-btn r-nav-btn" onclick="filterRoyal('esport', this)">Esports</div>
+        </div>
+        
+        <div class="royal-content">
+            <div class="esport-card-pro bgmi filter-item f-esport">
+                <div class="ec-header" style="background-image: url('https://w0.peakpx.com/wallpaper/32/323/HD-wallpaper-pubg-mobile-game-poster.jpg');">
+                    <div class="ec-overlay"></div>
+                    <div class="ec-tag"><i class="ph-fill ph-circle" style="color:red; font-size:8px;"></i> LIVE</div>
+                    <div class="ec-info">
+                        <div class="ec-title">BATTLEGROUNDS</div>
+                        <div class="ec-sub">PRO LEAGUE • ERANGEL • SQUAD</div>
+                    </div>
+                </div>
+                <div class="ec-body">
+                    <div class="ec-stats">
+                        <div class="ec-stat-box"><div class="ec-lbl">ENTRY</div><div class="ec-val">₹50</div></div>
+                        <div class="ec-stat-box"><div class="ec-lbl">WIN SHARE</div><div class="ec-val" style="color:#00b894;">80%</div></div>
+                        <div class="ec-stat-box"><div class="ec-lbl">TYPE</div><div class="ec-val">TPP</div></div>
+                    </div>
+                    <p style="font-size:10px; color:#666; margin-bottom:10px; text-align:center;">Winner (Chicken Dinner) takes 80% of total pool!</p>
+                    <input type="text" id="bgmi-id" class="ec-input" placeholder="Enter Character ID">
+                    <button class="ec-btn btn-bgmi" onclick="joinEsports('BGMI')"><i class="ph-bold ph-crosshair"></i> JOIN MATCH</button>
+                </div>
+            </div>
+
+            <div class="esport-card-pro ff filter-item f-esport">
+                <div class="ec-header" style="background-image: url('https://w0.peakpx.com/wallpaper/434/134/HD-wallpaper-free-fire-garena-mobile-games.jpg');">
+                    <div class="ec-overlay"></div>
+                    <div class="ec-tag" style="color:#d35400"><i class="ph-fill ph-fire" style="color:#e67e22; font-size:10px;"></i> HOT</div>
+                    <div class="ec-info">
+                        <div class="ec-title">FREE FIRE MAX</div>
+                        <div class="ec-sub">CLASH SQUAD • BERMUDA</div>
+                    </div>
+                </div>
+                <div class="ec-body">
+                    <div class="ec-stats">
+                        <div class="ec-stat-box"><div class="ec-lbl">ENTRY</div><div class="ec-val">₹50</div></div>
+                        <div class="ec-stat-box"><div class="ec-lbl">BOOYAH</div><div class="ec-val" style="color:#ff7675;">₹800</div></div>
+                        <div class="ec-stat-box"><div class="ec-lbl">SLOTS</div><div class="ec-val">12/48</div></div>
+                    </div>
+                    <input type="text" id="ff-id" class="ec-input" placeholder="Enter Player UID">
+                    <button class="ec-btn btn-ff" onclick="joinEsports('FF')"><i class="ph-bold ph-lightning"></i> JOIN MATCH</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TASKS -->
+    <div id="screen-tasks" class="screen">
+        <div class="vip-header-title"><i class="ph-fill ph-crown" style="font-size: 28px;"></i><span>VIP ARCADE</span></div>
+        <div class="streak-container">
+            <div class="streak-day"><div>MON</div><div class="streak-circle active"><i class="ph-bold ph-check"></i></div></div>
+            <div class="streak-day"><div>TUE</div><div class="streak-circle">2</div></div>
+            <div class="streak-day"><div>WED</div><div class="streak-circle">3</div></div>
+            <div class="streak-day"><div>THU</div><div class="streak-circle">4</div></div>
+            <div class="streak-day"><div>FRI</div><div class="streak-circle">5</div></div>
+            <div class="streak-day"><div>SAT</div><div class="streak-circle">6</div></div>
+            <div class="streak-day"><div>SUN</div><div class="streak-circle"><i class="ph-fill ph-gift"></i></div></div>
+        </div>
+        <div style="position: relative; min-height: 400px;">
+            <div id="task-lock" class="lock-overlay">
+                <i class="ph-duotone ph-lock-key-open" style="font-size: 64px; color: gold; margin-bottom: 15px; filter: drop-shadow(0 0 10px gold);"></i>
+                <h2 style="color: white; margin-bottom: 5px;">VIP LOCKED</h2>
+                <p style="color: #ccc; font-size: 13px; margin-bottom: 25px;">Pay ₹5 to Unlock Premium Tasks</p>
+                <button class="btn-3d" style="background: var(--vip-gold-grad); color: black; border: none; padding: 12px 40px; box-shadow: 0 0 15px rgba(255,215,0,0.5);" onclick="buyMembership()">UNLOCK NOW - ₹5</button>
+            </div>
+            
+            <div class="luxury-card" onclick="openSpinWheel()"><div style="display: flex; align-items: center;"><div class="lux-icon" style="color:#e74c3c"><i class="ph-fill ph-spinner"></i></div><div class="lux-text"><h4>Mega Spin</h4><p>Win <span>₹0.20</span></p></div></div><button class="btn-lux-play">Spin</button></div>
+            <div class="luxury-card" onclick="openSlotMachine()"><div style="display: flex; align-items: center;"><div class="lux-icon" style="color:#f39c12"><i class="ph-fill ph-slots"></i></div><div class="lux-text"><h4>Lucky Slots</h4><p>Jackpot <span>₹0.20</span></p></div></div><button class="btn-lux-play">Play</button></div>
+            <div class="luxury-card" onclick="openScratchCard()"><div style="display: flex; align-items: center;"><div class="lux-icon" style="color:#3498db"><i class="ph-fill ph-ticket"></i></div><div class="lux-text"><h4>Gold Scratch</h4><p>Instant <span>₹0.20</span></p></div></div><button class="btn-lux-play">Play</button></div>
+            <div class="luxury-card" onclick="openColorGame()"><div style="display: flex; align-items: center;"><div class="lux-icon" style="color:#00b894"><i class="ph-fill ph-palette"></i></div><div class="lux-text"><h4>Color Pick</h4><p>Red or Green <span>₹0.20</span></p></div></div><button class="btn-lux-play">Play</button></div>
+            <div class="luxury-card" onclick="openDiceGame()"><div style="display: flex; align-items: center;"><div class="lux-icon" style="color:#9b59b6"><i class="ph-fill ph-dice-five"></i></div><div class="lux-text"><h4>Rolling Dice</h4><p>High/Low <span>₹0.20</span></p></div></div><button class="btn-lux-play">Roll</button></div>
+            <div class="luxury-card" onclick="openMagicBox()"><div style="display: flex; align-items: center;"><div class="lux-icon" style="color:#e67e22"><i class="ph-fill ph-cube"></i></div><div class="lux-text"><h4>Magic Box</h4><p>Find Prize <span>₹0.20</span></p></div></div><button class="btn-lux-play">Open</button></div>
+            <div class="luxury-card" onclick="watchVideoTask()"><div style="display: flex; align-items: center;"><div class="lux-icon" style="color: #e74c3c;"><i class="ph-fill ph-youtube-logo"></i></div><div class="lux-text"><h4>Watch Ads</h4><p>Watch & Earn <span>₹0.20</span></p></div></div><button class="btn-lux-play">Watch</button></div>
+        </div>
+
+        <!-- BANNER AD (TASK) -->
+        <div class="banner-ad-container">
+            <script>
+              atOptions = {
+                'key' : '69accd363ce74e36ba0db39691819dca',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+              };
+            </script>
+            <script type="text/javascript" src="https://www.highperformanceformat.com/69accd363ce74e36ba0db39691819dca/invoke.js"></script>
+        </div>
+    </div>
+
+    <!-- REFER & PROFILE -->
+    <div id="screen-refer" class="screen">
+        <h2 style="margin-bottom: 20px;">Invite & Earn</h2>
+        <div class="card" style="background: linear-gradient(135deg, #000, #444); color: white;"><div style="display: flex; justify-content: space-between; align-items: center;"><div><div style="font-size: 12px; opacity: 0.8;">TOTAL EARNINGS</div><div style="font-size: 32px; font-weight: 800; color: var(--success);">₹0.00</div></div><i class="ph-duotone ph-users-four" style="font-size: 40px; opacity: 0.8; color: var(--primary);"></i></div></div>
+        <div class="card" style="padding: 10px;">
+            <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;"><span><i class="ph-fill ph-medal" style="color: gold;"></i> Level 1</span><span style="font-weight: bold;">0 Users</span><span style="color: var(--primary);">0%</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee;"><span><i class="ph-fill ph-medal" style="color: silver;"></i> Level 2</span><span style="font-weight: bold;">0 Users</span><span style="color: var(--primary);">0%</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 10px;"><span><i class="ph-fill ph-medal" style="color: #cd7f32;"></i> Level 3</span><span style="font-weight: bold;">0 Users</span><span style="color: var(--primary);">0%</span></div>
+        </div>
+        <div class="card" style="text-align:center;">
+            <h3>Referral Code</h3>
+            <div style="background:var(--bg-body); padding:15px; border-radius:10px; margin:15px 0; border: 2px dashed #ccc; display:flex; justify-content:space-between; align-items:center;"><span style="font-family:monospace; font-weight:bold; font-size: 18px; color:var(--text-main);">ORPE123</span><button onclick="copyReferral()" style="background: var(--primary); color: white; border: none; padding: 5px 15px; border-radius: 5px;">Copy</button></div>
+            <div class="grid-2"><button class="btn-3d" style="background:#25D366; color:white; border:none;" onclick="window.open('https://wa.me/?text=Join ORPE PRO with code ORPE123')"><i class="ph-fill ph-whatsapp-logo"></i> Share</button><button class="btn-3d" style="background:#0088cc; color:white; border:none;" onclick="window.open('https://t.me/share/url?url=https://orpe.pro&text=Use code ORPE123')"><i class="ph-fill ph-telegram-logo"></i> Share</button></div>
+        </div>
+        
+        <!-- BANNER AD (REFER) -->
+        <div class="banner-ad-container">
+            <script>
+              atOptions = {
+                'key' : '69accd363ce74e36ba0db39691819dca',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+              };
+            </script>
+            <script type="text/javascript" src="https://www.highperformanceformat.com/69accd363ce74e36ba0db39691819dca/invoke.js"></script>
+        </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="screen-profile" class="screen">
+        <div style="text-align:center; margin-bottom:20px; padding-top: 10px;">
+            <div style="position: relative; width: 90px; margin: 0 auto;"><div style="width:90px; height:90px; border-radius:50%; border:4px solid var(--primary); display:flex; align-items:center; justify-content:center; background:#ddd; overflow: hidden;"><img src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" style="width: 100%;"></div></div>
+            <h2 style="margin-top:10px;" id="profile-name">User</h2>
+            <div style="display: flex; justify-content: center; gap: 10px; margin-top: 5px;"><span id="vip-badge-status" style="background: #999; color: white; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: bold;">FREE PLAN</span></div>
+        </div>
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <div class="tab-header"><div class="tab-btn active" onclick="switchTab('tab-earn')">History</div><div class="tab-btn" onclick="switchTab('tab-wdr')">Withdrawals</div></div>
+            <div id="tab-earn" class="history-list" style="padding: 0 15px 15px;"></div>
+            <div id="tab-wdr" class="history-list" style="padding: 0 15px 15px; display: none;"></div>
+        </div>
+        <div class="card">
+            <div class="task-row"><div style="display: flex; align-items: center; gap: 10px;"><i class="ph-fill ph-moon"></i> Dark Mode</div><label class="switch"><input type="checkbox" onchange="document.body.classList.toggle('dark-mode')"><span class="slider"></span></label></div>
+            <div class="task-row" onclick="navTo('screen-home'); claimDaily();"><div style="display: flex; align-items: center; gap: 10px;"><i class="ph-fill ph-check-circle"></i> Daily Check-in</div><i class="ph-bold ph-caret-right"></i></div>
+            <div class="task-row" onclick="showToast('Contacting Support...')"><div style="display: flex; align-items: center; gap: 10px;"><i class="ph-fill ph-lifebuoy"></i> Help Center</div><i class="ph-bold ph-caret-right"></i></div>
+            <div class="task-row" onclick="logout()" style="color:var(--primary); border: none;"><div style="display: flex; align-items: center; gap: 10px;"><i class="ph-fill ph-sign-out"></i> Logout</div></div>
+        </div>
+
+        <!-- BANNER AD (PROFILE) -->
+        <div class="banner-ad-container">
+            <script>
+              atOptions = {
+                'key' : '69accd363ce74e36ba0db39691819dca',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+              };
+            </script>
+            <script type="text/javascript" src="https://www.highperformanceformat.com/69accd363ce74e36ba0db39691819dca/invoke.js"></script>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="navTo('screen-home')"><i class="ph-fill ph-house"></i>Home</div>
+        <div class="nav-item" onclick="navTo('screen-royal')"><i class="ph-fill ph-crown"></i>Royal</div>
+        <div class="nav-item" onclick="navTo('screen-tasks')"><i class="ph-fill ph-game-controller"></i>Task</div>
+        <div class="nav-item" onclick="navTo('screen-refer')"><i class="ph-fill ph-users-three"></i>Refer</div>
+        <div class="nav-item" onclick="navTo('screen-profile')"><i class="ph-fill ph-user-circle"></i>Profile</div>
+    </div>
+
+    <!-- MODALS -->
+    
+    <!-- NEW: CLAIM & CONTINUE MODAL (Beautiful UI) -->
+    <div class="modal" id="modal-claim-ready">
+        <div class="modal-claim-content">
+            <div class="claim-icon"><i class="ph-fill ph-gift"></i></div>
+            <h2 style="margin-bottom: 5px;">CONGRATULATIONS!</h2>
+            <p style="color: #666; font-size: 14px; margin-bottom: 20px;">You won <span style="color:var(--success); font-weight:bold;">₹<span id="claim-amt-disp">0.10</span></span></p>
+            <button class="claim-btn-big" onclick="proceedToAd()">CLAIM & CONTINUE 🚀</button>
+            <p style="font-size: 10px; color: #999; margin-top: 15px;">Click to verify and add to wallet</p>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-spin"><div class="modal-content"><h3>Mega Spin</h3><div class="wheel-container"><div class="wheel-arrow"></div><div class="wheel-outer" id="wheel-rotate"><div class="wheel-graphic"></div></div></div><p id="spin-result" style="height:20px; font-weight:bold; color:var(--primary); margin-bottom: 10px;"></p><button class="btn-3d" id="btn-spin-start" style="width: 80%; margin: 0 auto; background: var(--primary); color: white;" onclick="startSpin()">SPIN NOW</button><button class="btn-3d" style="width: 80%; margin: 10px auto 0; background:#eee; color:#333;" onclick="closeModal('modal-spin')">Close</button></div></div>
+    <div class="modal" id="modal-slots"><div class="modal-content" style="background: #2d3436; border: 2px solid gold;"><h3 style="color: gold;">Lucky Slots</h3><div class="slot-row"><div class="slot-box" id="slot1">🍒</div><div class="slot-box" id="slot2">🍒</div><div class="slot-box" id="slot3">🍒</div></div><p id="slot-msg" style="color: white; height: 20px; margin-bottom: 10px;">Spin to Win ₹0.20</p><button class="btn-3d" id="btn-slot-spin" style="width:100%; background: gold; color: black;" onclick="playSlots()">SPIN</button><button class="btn-3d" style="width:100%; margin-top:10px; background:#444; color:white;" onclick="closeModal('modal-slots')">Exit</button></div></div>
+    <div class="modal" id="modal-scratch"><div class="modal-content"><h3>Scratch Card</h3><div style="position:relative; width:200px; height:100px; margin:0 auto; border:1px solid #ccc; border-radius:10px; overflow:hidden; touch-action: none;"><div id="scratch-val" style="position:absolute; top:0; left:0; width:100%; height:100%; display:flex; justify-content:center; align-items:center; font-size:24px; font-weight:bold; z-index:1; color: var(--success);">₹0.20</div><canvas id="scratch-canvas" width="200" height="100" style="position:absolute; top:0; left:0; z-index:2; cursor: pointer;"></canvas></div><p style="font-size: 10px; color: #888; margin-top: 10px;">Rub the card to claim</p><button class="btn-3d" style="margin-top:20px; background:#eee; color:#333;" onclick="closeModal('modal-scratch')">Close</button></div></div>
+    <div class="modal" id="modal-dice"><div class="modal-content"><h3>Lucky Dice</h3><div id="dice-display" style="font-size: 60px; margin: 20px; color: var(--primary);"><i class="ph-fill ph-question"></i></div><div class="grid-2"><button class="btn-3d" onclick="playDice('low')">LOW (1-3)</button><button class="btn-3d" onclick="playDice('high')">HIGH (4-6)</button></div><button class="btn-3d" style="margin-top:10px; background:#eee; color:#333; width: 100%;" onclick="closeModal('modal-dice')">Exit</button></div></div>
+    <div class="modal" id="modal-color"><div class="modal-content"><h3>Color Prediction</h3><div style="display:flex; gap:10px; justify-content:center; margin:20px 0;"><div onclick="playColor('red')" style="width:80px; height:80px; background:#e74c3c; border-radius:10px; cursor:pointer;"></div><div onclick="playColor('green')" style="width:80px; height:80px; background:#2ecc71; border-radius:10px; cursor:pointer;"></div></div><p style="font-size:12px; color:#888;">Pick a color to win!</p><button class="btn-3d" style="margin-top:10px; background:#eee; color:#333; width:100%" onclick="closeModal('modal-color')">Exit</button></div></div>
+    <div class="modal" id="modal-box"><div class="modal-content"><h3>Magic Box</h3><p style="margin-bottom:15px;">Find the prize inside!</p><div style="display:flex; gap:10px; justify-content:center;"><div onclick="playBox(this)" style="width:60px; height:60px; background:#333; color:gold; display:flex; align-items:center; justify-content:center; font-size:30px; border-radius:10px; cursor:pointer;"><i class="ph-fill ph-cube"></i></div><div onclick="playBox(this)" style="width:60px; height:60px; background:#333; color:gold; display:flex; align-items:center; justify-content:center; font-size:30px; border-radius:10px; cursor:pointer;"><i class="ph-fill ph-cube"></i></div><div onclick="playBox(this)" style="width:60px; height:60px; background:#333; color:gold; display:flex; align-items:center; justify-content:center; font-size:30px; border-radius:10px; cursor:pointer;"><i class="ph-fill ph-cube"></i></div></div><button class="btn-3d" style="margin-top:20px; background:#eee; color:#333; width:100%" onclick="closeModal('modal-box')">Exit</button></div></div>
+
+    <!-- QUIZ MODAL -->
+    <div class="modal" id="modal-quiz">
+        <div class="modal-content">
+            <h3 id="quiz-title">Quiz</h3>
+            <p id="quiz-question" style="font-size:16px; margin:15px 0; color:var(--text-main); font-weight:bold; min-height: 40px;">Question?</p>
+            <div id="quiz-options" style="display: grid; grid-template-columns: 1fr; gap: 10px;">
+                <!-- Options rendered via JS -->
+            </div>
+            <button class="btn-3d" style="margin-top:15px; background:#eee; color:#333; width:100%" onclick="closeModal('modal-quiz')">Exit</button>
+        </div>
+    </div>
+    
+    <!-- DEPOSIT MODAL -->
+    <div class="modal" id="modal-deposit">
+        <div class="modal-content">
+            <h3>Add Funds</h3>
+            <div style="margin: 10px auto; width: 150px; height: 150px; background: #eee; display: flex; align-items: center; justify-content: center; border-radius: 10px;"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=orpegame@ybl&pn=OrpeGame" alt="QR" style="width:100%; border-radius: 10px;"></div>
+            <div class="upi-box"><span id="upi-id-txt">orpegame@ybl</span><button class="btn-copy" onclick="copyUPI()">COPY</button></div>
+            <div class="quick-chips"><div class="chip" onclick="setDepAmt(10)">+10</div><div class="chip" onclick="setDepAmt(50)">+50</div><div class="chip" onclick="setDepAmt(100)">+100</div></div>
+            <input type="number" id="dep-amt" class="inp" placeholder="Amount (e.g. 100)">
+            <input type="text" id="dep-utr" class="inp" placeholder="Enter Transaction ID / UTR">
+            <button class="btn-3d" style="width:100%" onclick="submitDepositToFirebase()">Submit Payment</button>
+            <button class="btn-3d" style="margin-top:10px; background:#eee; color:#333; width:100%" onclick="closeModal('modal-deposit')">Close</button>
+        </div>
+    </div>
+
+    <!-- WITHDRAW MODAL -->
+    <div class="modal" id="modal-withdraw">
+        <div class="modal-content">
+            <h3>Withdraw</h3>
+            <p style="font-size:12px; color:#888; margin-bottom:10px;">Min: ₹20.00 | Fee: 0%</p>
+            <input type="text" id="with-upi" class="inp" placeholder="UPI ID / Paytm">
+            <input type="number" id="with-amt" class="inp" placeholder="Amount">
+            <button class="btn-3d" style="width:100%" onclick="handleWithdraw()">Withdraw</button>
+            <button class="btn-3d" style="margin-top:10px; background:#eee; color:#333; width:100%" onclick="closeModal('modal-withdraw')">Close</button>
+        </div>
+    </div>
+
+    <div id="toast" style="position:fixed; bottom:100px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.85); color:white; padding:10px 20px; border-radius:30px; font-size:12px; opacity:0; pointer-events:none; transition:0.3s; z-index:999; width: max-content;">Msg</div>
+
+    <!-- REQUESTED AD SCRIPT 2 -->
+    <script src="https://pl28616724.effectivegatecpm.com/50/b7/34/50b734656a051219e7ae21ef28c461ea.js"></script>
+
+    <!-- SOCIAL BAR SCRIPT (Placed before closing body tag) -->
+    <script src="https://pl28611998.effectivegatecpm.com/1d/dc/2a/1ddc2ad74d50ecdb8269ed105e817157.js"></script>
+</div>
+
+<script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAInd_uVrfCbzfoGqASGU9pkcgokKuh-1M",
+      authDomain: "orpe-ads-pro.firebaseapp.com",
+      databaseURL: "https://orpe-ads-pro-default-rtdb.firebaseio.com",
+      projectId: "orpe-ads-pro",
+      storageBucket: "orpe-ads-pro.firebasestorage.app",
+      messagingSenderId: "397919994387",
+      appId: "1:397919994387:web:5500f7da7dbffc94d3b5e6"
+    };
+
+    try {
+        firebase.initializeApp(firebaseConfig);
+        var db = firebase.database();
+    } catch (e) { console.error(e); }
+
+    let balance = 0.00;
+    let isMember = false;
+    let currentUserKey = "";
+    
+    // UPDATED DEFAULT LINK TO REQUESTED URL
+    const defaultLink = "https://www.effectivegatecpm.com/up5k5k7m?key=e58c7543e0e41bdeee78b2dc336823d4";
+    let activeLink = defaultLink;
+    let pendingReward = { amt: 0, reason: "" };
+    let verificationInterval = null;
+    let isGameProcessing = false; 
+    let currentQuizAnswer = ""; 
+    let currentQuizType = "";
+
+    window.onload = function() {
+        populateLeaderboard();
+        const sessionKey = localStorage.getItem('orpe_session_key');
+        if(sessionKey) { loginUser(sessionKey); }
+        setTimeout(checkAndGrantReward, 3000);
+    };
+
+    function sanitize(email) { return email.replace(/\./g, ','); }
+
+    function toggleAuth(type) {
+        document.getElementById('form-login').classList.toggle('active', type==='login');
+        document.getElementById('form-register').classList.toggle('active', type!=='login');
+        document.getElementById('btn-show-login').classList.toggle('active', type==='login');
+        document.getElementById('btn-show-register').classList.toggle('active', type!=='login');
+    }
+
+    function handleSignup() {
+        const user = document.getElementById('reg-user').value;
+        const email = document.getElementById('reg-email').value;
+        const pass = document.getElementById('reg-pass').value;
+        const confirm = document.getElementById('reg-confirm').value;
+        if(!user || !email || !pass) return showToast("Fill all details");
+        if(pass !== confirm) return showToast("Passwords do not match");
+        const key = sanitize(email);
+        db.ref('users/' + key).once('value').then(snapshot => {
+            if(snapshot.exists()) { showToast("Email already registered!"); } else {
+                db.ref('users/' + key).set({ username: user, email: email, password: pass, balance: 0.00, vip: false })
+                  .then(() => { showToast("Account Created!"); loginUser(key); });
+            }
+        });
+    }
+
+    function handleLogin() {
+        const email = document.getElementById('login-email').value;
+        const pass = document.getElementById('login-pass').value;
+        if(!email || !pass) return showToast("Enter Email & Password");
+        const key = sanitize(email);
+        db.ref('users/' + key).once('value').then(snapshot => {
+            if(snapshot.exists() && snapshot.val().password === pass) { loginUser(key); } 
+            else { showToast("Invalid Credentials"); }
+        });
+    }
+
+    function loginUser(key) {
+        currentUserKey = key;
+        
+        // FIXED: Immediately hide auth screen to prevent "logout glitch"
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('app').style.display = 'flex';
+        
+        localStorage.setItem('orpe_session_key', key);
+        db.ref('users/' + key).on('value', snapshot => {
+            if(snapshot.exists()) {
+                const data = snapshot.val();
+                balance = parseFloat(data.balance) || 0;
+                isMember = data.vip || false;
+                document.getElementById('u-email-disp').innerText = "User: " + data.email;
+                document.getElementById('profile-name').innerText = data.username;
+                updateUI();
+                loadHistory();
+            }
+        });
+    }
+
+    function loadHistory() {
+        db.ref('requests').on('value', snapshot => {
+             const list = document.getElementById('tab-earn');
+             const wdrList = document.getElementById('tab-wdr');
+             list.innerHTML = ""; wdrList.innerHTML = "";
+             if(snapshot.exists()) {
+                 const data = snapshot.val();
+                 Object.keys(data).reverse().forEach(reqId => {
+                     const item = data[reqId];
+                     if(item.userKey === currentUserKey) {
+                        let colorClass = item.status === 'pending' ? 'st-pending' : (item.status==='rejected'?'st-reject':'st-success');
+                        let sign = (item.type === 'deposit' || item.type === 'credit') ? '+' : '-';
+                        const html = `<div class="hist-item"><span>${item.desc} (${item.status})</span><span class="${colorClass}">${sign}₹${parseFloat(item.amount).toFixed(2)}</span></div>`;
+                        if(item.type === 'withdraw') wdrList.innerHTML += html; else list.innerHTML += html;
+                     }
+                 });
+             }
+        });
+    }
+
+    function logout() { localStorage.removeItem('orpe_session_key'); window.location.reload(); }
+    function copyUPI() { navigator.clipboard.writeText("orpegame@ybl"); showToast("UPI Copied!"); }
+    function setDepAmt(val) { document.getElementById('dep-amt').value = val; }
+
+    function submitDepositToFirebase() {
+        const amt = parseFloat(document.getElementById('dep-amt').value);
+        const utr = document.getElementById('dep-utr').value;
+        if(!amt || amt < 1) return showToast("Enter Valid Amount");
+        if(!utr) return showToast("Enter UTR Number");
+        db.ref('requests').push({
+            userKey: currentUserKey, email: currentUserKey.replace(/,/g, '.'), desc: `Deposit (UTR:${utr})`,
+            amount: amt, type: 'deposit', status: 'pending', date: new Date().toISOString()
+        }).then(() => {
+            closeModal('modal-deposit'); 
+            showToast("Deposit Request Pending!");
+        });
+    }
+
+    // UPDATED WITHDRAWAL LIMIT TO 20
+    function handleWithdraw() {
+        const amt = parseFloat(document.getElementById('with-amt').value);
+        const upi = document.getElementById('with-upi').value;
+        if(!amt || amt > balance || amt < 20) return showToast("Invalid Amount (Min ₹20)");
+        const newBal = balance - amt;
+        db.ref('users/' + currentUserKey).update({ balance: newBal });
+        db.ref('requests').push({
+            userKey: currentUserKey, email: currentUserKey.replace(/,/g, '.'), desc: `Withdraw (UPI:${upi})`,
+            amount: amt, type: 'withdraw', status: 'pending', date: new Date().toISOString()
+        });
+        closeModal('modal-withdraw'); showToast("Withdrawal Pending");
+    }
+
+    function updateUI() { 
+        document.getElementById('u-bal').innerText = balance.toFixed(2); 
+        document.getElementById('royal-bal').innerText = balance.toFixed(2);
+        document.getElementById('task-lock').style.display = isMember ? 'none' : 'flex';
+        const badge = document.getElementById('vip-badge-status');
+        badge.style.background = isMember ? 'gold' : '#999';
+        badge.style.color = isMember ? 'black' : 'white';
+        badge.innerText = isMember ? 'VIP ACTIVE' : 'FREE PLAN';
+    }
+
+    function addMoney(amt, reason="Reward") {
+        if(!currentUserKey) return showToast("Please Login First");
+        let currentBal = parseFloat(balance);
+        let amountToAdd = parseFloat(amt);
+        if(amountToAdd <= 0) return; 
+        
+        let newBal = currentBal + amountToAdd;
+        newBal = parseFloat(newBal.toFixed(2));
+        db.ref('users/' + currentUserKey).update({ balance: newBal });
+        db.ref('requests').push({
+            userKey: currentUserKey, desc: reason, amount: amountToAdd, type: 'credit', status: 'success', date: new Date().toISOString()
+        });
+        showToast(`₹${amountToAdd} Added!`);
+    }
+
+    // --- NEW: SHOW CLAIM MODAL ---
+    function prepareClaim(amt, reason, linkKey) {
+        pendingReward = { amt: parseFloat(amt), reason: reason };
+        document.getElementById('claim-amt-disp').innerText = parseFloat(amt).toFixed(2);
+        openModal('modal-claim-ready');
+    }
+
+    // --- NEW: PROCEED TO AD AFTER CLAIM CLICK (Strict Link) ---
+    function proceedToAd() {
+        closeModal('modal-claim-ready');
+        
+        setTimeout(() => {
+            if(pendingReward.amt > 0) {
+                localStorage.setItem('pending_reward_data', JSON.stringify({
+                    amt: pendingReward.amt,
+                    reason: pendingReward.reason,
+                    timestamp: Date.now() 
+                }));
+                
+                // Force specific link for all claims
+                window.open("https://www.effectivegatecpm.com/up5k5k7m?key=e58c7543e0e41bdeee78b2dc336823d4", '_blank');
+                showToast(`Wait 20 seconds to claim reward...`);
+            }
+        }, 100); // Reduced delay to prevent feeling "frozen"
+    }
+
+    function checkAndGrantReward() {
+        const raw = localStorage.getItem('pending_reward_data');
+        if(raw) {
+            const data = JSON.parse(raw);
+            const now = Date.now();
+            const timeDiff = now - data.timestamp;
+            const requiredTime = 20000; // 20 Seconds
+
+            if(timeDiff >= requiredTime) {
+                addMoney(data.amt, data.reason);
+                localStorage.removeItem('pending_reward_data'); 
+                pendingReward = { amt: 0, reason: "" }; 
+            } else {
+                localStorage.removeItem('pending_reward_data');
+                showToast(`Task Failed: You returned too fast! (Must wait 20s)`);
+            }
+        }
+    }
+
+    // --- QUIZ LOGIC ---
+    function generateQuizQuestion(type) {
+        if (type === 'Math') {
+            const ops = ['+', '-', '*'];
+            const op = ops[Math.floor(Math.random() * ops.length)];
+            let a = Math.floor(Math.random() * 50) + 1;
+            let b = Math.floor(Math.random() * 20) + 1;
+            let ans, qStr;
+            if(op === '+') { ans = a + b; qStr = `${a} + ${b} = ?`; }
+            else if(op === '-') { if(a < b) { let t=a; a=b; b=t; } ans = a - b; qStr = `${a} - ${b} = ?`; }
+            else { a = Math.floor(Math.random() * 12) + 1; b = Math.floor(Math.random() * 10) + 1; ans = a * b; qStr = `${a} x ${b} = ?`; }
+            let opts = [ans.toString()];
+            while(opts.length < 4) {
+                let fake = ans + Math.floor(Math.random() * 10) - 5;
+                if(fake !== ans && !opts.includes(fake.toString())) opts.push(fake.toString());
+            }
+            return { q: qStr, a: ans.toString(), o: shuffle(opts) };
+        }
+        if (type === 'Hindi') {
+            const hindiDb = [
+                {q: "भारत की राजधानी क्या है?", a: "नई दिल्ली", o: ["मुंबई", "पटना", "चेन्नई"]},
+                {q: "'सूर्य' का पर्यायवाची क्या है?", a: "रवि", o: ["चांद", "तारा", "बादल"]},
+                {q: "'रात' का विलोम शब्द है?", a: "दिन", o: ["सुबह", "शाम", "दोपहर"]},
+                {q: "हिन्दी दिवस कब मनाया जाता है?", a: "14 सितंबर", o: ["15 अगस्त", "26 जनवरी", "2 अक्टूबर"]},
+                {q: "'जल' का पर्यायवाची क्या है?", a: "पानी", o: ["आग", "मिट्टी", "हवा"]},
+                {q: "'अच्छा' का विलोम शब्द?", a: "बुरा", o: ["सच्चा", "झूठा", "काला"]},
+                {q: "संज्ञा के कितने भेद होते हैं?", a: "5", o: ["3", "4", "2"]},
+                {q: "महाभारत किसने लिखी?", a: "वेदव्यास", o: ["वाल्मीकि", "तुलसीदास", "कबीर"]},
+                {q: "'घोड़ा' कैसा शब्द है?", a: "संज्ञा", o: ["सर्वनाम", "विशेषण", "क्रिया"]},
+                {q: "रामायण में कितने कांड हैं?", a: "7", o: ["5", "8", "10"]},
+                {q: "'आग' का पर्यायवाची?", a: "अग्नि", o: ["पानी", "धरती", "आकाश"]},
+                {q: "भारत का राष्ट्रीय फूल?", a: "कमल", o: ["गुलाब", "चमेली", "गेंदा"]},
+                {q: "स्वर वर्णों की संख्या कितनी है?", a: "11", o: ["13", "10", "12"]},
+                {q: "'मित्र' का विलोम?", a: "शत्रु", o: ["दोस्त", "भाई", "सखा"]},
+                {q: "उत्तर प्रदेश की राजधानी?", a: "लखनऊ", o: ["कानपुर", "वाराणसी", "आगरा"]},
+                {q: "'सफेद' का विलोम?", a: "काला", o: ["लाल", "पीला", "हरा"]},
+                {q: "हिंदी लिपि कौन सी है?", a: "देवनागरी", o: ["रोमन", "गुरुमुखी", "फारसी"]},
+                {q: "सर्वनाम के कितने भेद हैं?", a: "6", o: ["5", "4", "3"]},
+                {q: "'पुत्र' का पर्यायवाची?", a: "बेटा", o: ["पिता", "दादा", "चाचा"]},
+                {q: "गोदान किसकी रचना है?", a: "प्रेमचंद", o: ["निराला", "प्रसाद", "पंत"]}
+            ];
+            const item = hindiDb[Math.floor(Math.random() * hindiDb.length)];
+            return { q: item.q, a: item.a, o: shuffle([item.a, ...item.o]) };
+        }
+        if (type === 'English') {
+            const opps = { "Good": "Bad", "High": "Low", "Rich": "Poor", "Hard": "Soft", "Hot": "Cold", "Fast": "Slow", "Clean": "Dirty", "Happy": "Sad", "Big": "Small", "Day": "Night", "Love": "Hate", "Win": "Lose" };
+            const keys = Object.keys(opps);
+            const word = keys[Math.floor(Math.random() * keys.length)];
+            return { q: `Opposite of '${word}'?`, a: opps[word], o: shuffle([opps[word], "Same", "Easy", "Late"]) };
+        }
+        if (type === 'GK') {
+            const staticGK = [
+                {q: "Largest planet?", a: "Jupiter", o: ["Mars", "Earth", "Venus"]},
+                {q: "Fastest animal?", a: "Cheetah", o: ["Lion", "Horse", "Tiger"]},
+                {q: "Smallest bird?", a: "Hummingbird", o: ["Sparrow", "Eagle", "Parrot"]},
+                {q: "Hardest substance?", a: "Diamond", o: ["Gold", "Iron", "Steel"]},
+                {q: "H2O is chemical formula of?", a: "Water", o: ["Air", "Fire", "Salt"]},
+                {q: "Longest river in world?", a: "Nile", o: ["Ganga", "Amazon", "Yamuna"]},
+                {q: "Prime Minister of India?", a: "Narendra Modi", o: ["Rahul Gandhi", "Amit Shah", "Nehru"]},
+                {q: "Who invented Bulb?", a: "Edison", o: ["Tesla", "Newton", "Einstein"]},
+                {q: "National Sport of India?", a: "Hockey", o: ["Cricket", "Football", "Tennis"]},
+                {q: "Colors in Rainbow?", a: "7", o: ["5", "6", "8"]}
+            ];
+            const item = staticGK[Math.floor(Math.random() * staticGK.length)];
+            return { q: item.q, a: item.a, o: shuffle([item.a, ...item.o]) };
+        }
+    }
+
+    function openHomeQuiz(type) {
+        document.getElementById('quiz-title').innerText = type + " Quiz";
+        currentQuizType = type;
+        const qData = generateQuizQuestion(type);
+        currentQuizAnswer = qData.a;
+        document.getElementById('quiz-question').innerText = qData.q;
+        const optsDiv = document.getElementById('quiz-options');
+        optsDiv.innerHTML = "";
+        
+        let opts = [...new Set(qData.o)]; 
+        if(opts.length < 4) opts.push("None");
+        
+        opts.forEach(opt => {
+            const btn = document.createElement('div');
+            btn.className = 'quiz-opt-btn';
+            btn.innerText = opt;
+            // CHECK ANSWER LOGIC
+            btn.onclick = () => {
+                if(opt === currentQuizAnswer) {
+                    closeModal('modal-quiz');
+                    // CALL NEW CLAIM MODAL with 0.10
+                    prepareClaim(0.10, `${currentQuizType} Quiz Win`, 'quiz_gk');
+                } else {
+                    btn.style.background = "#ff7675";
+                    btn.style.color = "white";
+                    showToast("Wrong Answer!");
+                }
+            };
+            optsDiv.appendChild(btn);
+        });
+        openModal('modal-quiz');
+    }
+
+    function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    
+    // UPDATED CLOSE MODAL: Resets game processing state
+    function closeModal(id) { 
+        document.getElementById(id).classList.remove('open'); 
+        if(verificationInterval) clearInterval(verificationInterval); 
+        isGameProcessing=false; 
+    }
+    
+    function showToast(m) { const t=document.getElementById('toast'); t.innerText=m; t.style.opacity=1; setTimeout(()=>t.style.opacity=0,2000); }
+    
+    function navTo(id) { 
+        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); 
+        document.getElementById(id).classList.add('active'); 
+        document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active')); 
+        if(id==='screen-home') document.querySelectorAll('.nav-item')[0].classList.add('active'); 
+        if(id==='screen-royal') document.querySelectorAll('.nav-item')[1].classList.add('active'); 
+        if(id==='screen-tasks') document.querySelectorAll('.nav-item')[2].classList.add('active'); 
+        if(id==='screen-refer') document.querySelectorAll('.nav-item')[3].classList.add('active'); 
+        if(id==='screen-profile') document.querySelectorAll('.nav-item')[4].classList.add('active'); 
+    }
+    
+    function switchTab(id) { document.querySelectorAll('.history-list').forEach(l=>l.style.display='none'); document.getElementById(id).style.display='block'; document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); event.target.classList.add('active'); }
+    function populateLeaderboard() { const l=document.getElementById('leaderboard-list'); l.innerHTML=''; for(let i=0;i<10;i++) l.innerHTML+=`<div class="leaderboard-item"><div style="display:flex;align-items:center;"><div class="user-badge">${i+1}</div><span>User${Math.floor(Math.random()*999)}</span></div><span style="color:var(--success);">+₹${(Math.random()*50).toFixed(2)}</span></div>`; }
+    function buyMembership() { if(balance>=5){ if(confirm("Buy VIP for ₹5?")){ const n=balance-5; db.ref('users/'+currentUserKey).update({balance:n, vip:true}); showToast("VIP Unlocked"); } } else { showToast("Low Balance"); setTimeout(()=>openModal('modal-deposit'),1000); } }
+    function claimDaily() { const d=new Date().toDateString(); if(localStorage.getItem('last_claim')===d) return showToast("Already Claimed"); addMoney(1.00, "Daily Bonus"); localStorage.setItem('last_claim',d); }
+    
+    function filterRoyal(type, btn) {
+        document.querySelectorAll('.r-nav-btn').forEach(b => b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        const items = document.querySelectorAll('.filter-item');
+        items.forEach(item => {
+            if(type === 'all') { item.style.display = 'block'; }
+            else { if(item.classList.contains('f-' + type)) { item.style.display = 'block'; } else { item.style.display = 'none'; } }
+        });
+    }
+
+    function joinEsports(gameType) {
+        const id = gameType === 'BGMI' ? document.getElementById('bgmi-id').value : document.getElementById('ff-id').value;
+        if(!id) return showToast("Enter Game ID/Username");
+        if(balance < 50) return showToast("Insufficient Balance! Need ₹50");
+        if(confirm(`Join ${gameType} Match for ₹50?`)) {
+            const newBal = balance - 50;
+            db.ref('users/' + currentUserKey).update({ balance: newBal });
+            showToast("Joined Successfully! Wait for Room ID.");
+            updateUI();
+        }
+    }
+
+    function openSpinWheel() { if(!isMember) return showToast("Locked!"); openModal('modal-spin'); }
+    function openSlotMachine() { if(!isMember) return showToast("Locked!"); openModal('modal-slots'); }
+    function openDiceGame() { if(!isMember) return showToast("Locked!"); openModal('modal-dice'); }
+    function openColorGame() { if(!isMember) return showToast("Locked!"); openModal('modal-color'); }
+    function openMagicBox() { if(!isMember) return showToast("Locked!"); openModal('modal-box'); }
+    function openScratchCard() { if(!isMember) return showToast("Locked!"); openModal('modal-scratch'); initScratchCard(); }
+    
+    function watchVideoTask() { if(!isMember) return showToast("Locked!"); prepareClaim(0.20, "Video Task", 'vip_general'); }
+
+    function startSpin() {
+        if(isGameProcessing) return;
+        isGameProcessing = true;
+        const wheel = document.getElementById('wheel-rotate');
+        wheel.style.transition = 'transform 4s cubic-bezier(0.1, 0.7, 0.1, 1)';
+        wheel.style.transform = `rotate(${Math.floor(Math.random() * 360) + 1800}deg)`;
+        setTimeout(() => { 
+            closeModal('modal-spin'); prepareClaim(0.20, "Spin Win", 'vip_spin'); isGameProcessing = false; 
+        }, 4100); 
+    }
+
+    function playSlots() {
+        if(isGameProcessing) return;
+        isGameProcessing = true;
+        const s1=document.getElementById('slot1'), s2=document.getElementById('slot2'), s3=document.getElementById('slot3');
+        const icons=['🍒','🍋','🍇','💎','7️⃣'];
+        let count=0;
+        const iv = setInterval(()=>{
+            s1.innerText=icons[Math.floor(Math.random()*icons.length)];
+            s2.innerText=icons[Math.floor(Math.random()*icons.length)];
+            s3.innerText=icons[Math.floor(Math.random()*icons.length)];
+            count++;
+            if(count>20){
+                clearInterval(iv);
+                closeModal('modal-slots'); prepareClaim(0.20, "Slot Win", 'vip_slot'); isGameProcessing=false;
+            }
+        },100);
+    }
+
+    function initScratchCard() {
+        const c = document.getElementById('scratch-canvas');
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = "#95a5a6";
+        ctx.fillRect(0,0,200,100);
+        let scratchCount = 0;
+        c.onmousemove = function(e) {
+            const r = c.getBoundingClientRect();
+            const x = e.clientX - r.left;
+            const y = e.clientY - r.top;
+            ctx.clearRect(x-10, y-10, 20, 20);
+            scratchCount++;
+            if(scratchCount > 50) { 
+                c.onmousemove = null; 
+                setTimeout(() => { closeModal('modal-scratch'); prepareClaim(0.20, "Scratch Win", 'vip_scratch'); }, 500);
+            }
+        };
+    }
+
+    function playDice(choice) {
+        document.getElementById('dice-display').innerHTML = '<i class="ph-fill ph-spinner"></i>';
+        setTimeout(() => {
+            const res = Math.floor(Math.random() * 6) + 1;
+            document.getElementById('dice-display').innerText = res;
+            setTimeout(() => {
+                 closeModal('modal-dice'); prepareClaim(0.20, "Dice Win", 'vip_general');
+            }, 1000);
+        }, 1000);
+    }
+
+    function playColor(c) {
+        setTimeout(() => { closeModal('modal-color'); prepareClaim(0.20, "Color Win", 'vip_general'); }, 1000);
+    }
+
+    function playBox(el) {
+        el.style.background = "white";
+        el.innerHTML = "🎁";
+        setTimeout(() => { closeModal('modal-box'); prepareClaim(0.20, "Magic Box", 'vip_general'); }, 1000);
+    }
+
+    function copyReferral() { navigator.clipboard.writeText("ORPE123"); showToast("Code Copied!"); }
+
+    // UPDATED VISIBILITY HANDLER: Fixes freeze issue
+    document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === 'visible') {
+            checkAndGrantReward();
+            // Force reset any game locks when user comes back
+            isGameProcessing = false; 
+        }
+    });
+
+</script>
+</body>
+</html>
